@@ -18,7 +18,9 @@ jobs:
           mkdir -Force CustomRegions/libs
           copy libs/*.dll CustomRegions/libs/
       - name: Build DLL
-        run: dotnet build -c Release -p:ReferencePath="$(pwd)\libs"
+        run: |
+          $proj = Get-ChildItem -Recurse -Filter *.csproj | Select-Object -First 1
+          dotnet build $proj.FullName -c Release -p:ReferencePath="$(pwd)\libs"
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
