@@ -1,0 +1,27 @@
+name: Build CustomRegions
+on:
+  push:
+    branches: [ dp-release ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Copy Libs
+        run: |
+          mkdir -Force CustomRegions/libs
+          copy libs/*.dll CustomRegions/libs/
+      - name: Build DLL
+        run: dotnet build -c Release -p:ReferencePath="$(pwd)\libs"
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CustomRegions-DLL
+          path: "**/bin/Release/**/CustomRegions.dll"
+          
