@@ -6,7 +6,7 @@ on:
 
 jobs:
   build:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Setup .NET
@@ -16,14 +16,15 @@ jobs:
       - name: Publicize and Build
         run: |
           dotnet tool install -g BepInEx.AssemblyPublicizer.Cli
-          assembly-publicizer libs/Assembly-CSharp.dll -o libs/PUBLIC-Assembly-CSharp.dll --strip
-          Remove-Item libs/Assembly-CSharp.dll
-          Remove-Item libs/BepInEx.dll -ErrorAction SilentlyContinue
-          $proj = Get-ChildItem -Recurse -Filter *.csproj | Select-Object -First 1
-          dotnet add $proj.FullName package Newtonsoft.Json
-          mkdir -Force "$($proj.DirectoryName)\libs"
-          copy libs\*.dll "$($proj.DirectoryName)\libs\"
-          dotnet build $proj.FullName -c Release '-p:ReferencePath=$(pwd)\libs'
+          export PATH="$PATH:$HOME/.dotnet/tools"
+          assembly-publicizer libs/Assembly-CSharp.dll -o libs/Assembly-CSharp.dll --overwrite
+          cp libs/Assembly-CSharp.dll libs/PUBLIC-Assembly-CSharp.dll
+          proj=$(find . -name "*.csproj" | head -n 1)
+          proj_dir=$(dirname "$proj")
+          mkdir -p "$proj_dir/libs"
+          cp libs/*.dll "$proj_dir/libs/"
+          dotnet add "$proj" package Newtonsoft.Json
+          dotnet build "$proj" -c Release -p:ReferencePath="$(pwd)/libs" -p:NoWarn=CS0433
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
