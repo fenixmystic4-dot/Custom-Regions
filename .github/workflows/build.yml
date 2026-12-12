@@ -17,6 +17,7 @@ jobs:
             8.0.x
       - name: Generate Hooks, Publicize and Build
         run: |
+          sudo apt-get update && sudo apt-get install -y mono-runtime libmono-corlib4.5-cil
           dotnet tool install -g BepInEx.AssemblyPublicizer.Cli
           export PATH="$PATH:$HOME/.dotnet/tools"
           mkdir -p tools && cd tools
