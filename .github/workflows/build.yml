@@ -17,17 +17,20 @@ jobs:
             8.0.x
       - name: Generate Hooks, Publicize and Build
         run: |
-          sudo apt-get update && sudo apt-get install -y mono-runtime libmono-corlib4.5-cil
+          sudo apt-get update && sudo apt-get install -y mono-runtime libmono-corlib4.5-cil unzip
           dotnet tool install -g BepInEx.AssemblyPublicizer.Cli
           export PATH="$PATH:$HOME/.dotnet/tools"
-          mkdir -p tools && cd tools
-          dotnet new console -n temp
-          cd temp
-          dotnet add package MonoMod.RuntimeDetour.HookGen --version 22.7.31.1
-          dotnet publish -c Release -o out
-          cd ../..
-          cp $(find ~/.nuget/packages -name "MonoMod.RuntimeDetour.HookGen.exe" | head -n 1) tools/temp/out/
-          mono tools/temp/out/MonoMod.RuntimeDetour.HookGen.exe --private libs/Assembly-CSharp.dll libs/HOOKS-Assembly-CSharp.dll
+          mkdir -p hookgen && cd hookgen
+          curl -sL https://nuget.org -o mm.zip
+          curl -sL https://nuget.org -o mmu.zip
+          curl -sL https://nuget.org -o mmrd.zip
+          curl -sL https://nuget.org -o mmhg.zip
+          curl -sL https://nuget.org -o mc.zip
+          for f in *.zip; do unzip -qo "$f"; done
+          mkdir -p bin
+          find lib/net452 lib/net40 tools/net452 -name "*.dll" -o -name "*.exe" 2>/dev/null | xargs -I {} cp {} bin/
+          cd ..
+          mono hookgen/bin/MonoMod.RuntimeDetour.HookGen.exe --private libs/Assembly-CSharp.dll libs/HOOKS-Assembly-CSharp.dll
           assembly-publicizer libs/Assembly-CSharp.dll -o libs/temp.dll
           mv -f libs/temp.dll libs/Assembly-CSharp.dll
           cp libs/Assembly-CSharp.dll libs/PUBLIC-Assembly-CSharp.dll
