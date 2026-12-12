@@ -22,13 +22,16 @@ jobs:
           assembly-publicizer libs/Assembly-CSharp.dll -o libs/temp.dll
           mv -f libs/temp.dll libs/Assembly-CSharp.dll
           cp libs/Assembly-CSharp.dll libs/PUBLIC-Assembly-CSharp.dll
+          assembly-publicizer libs/HOOKS-Assembly-CSharp.dll -o libs/temp_hooks.dll
+          mv -f libs/temp_hooks.dll libs/HOOKS-Assembly-CSharp.dll
           rm -f libs/BepInEx.dll
           proj=$(find . -name "*.csproj" | head -n 1)
           proj_dir=$(dirname "$proj")
           mkdir -p "$proj_dir/libs"
           cp libs/*.dll "$proj_dir/libs/"
           dotnet add "$proj" package Newtonsoft.Json
-          sed -i 's|</Project>|  <ItemGroup><Reference Include="HOOKS-Assembly-CSharp"><HintPath>libs/HOOKS-Assembly-CSharp.dll</HintPath></Reference><Reference Include="PUBLIC-Assembly-CSharp"><HintPath>libs/PUBLIC-Assembly-CSharp.dll</HintPath></Reference></ItemGroup>\n</Project>|g' "$proj"
+          sed -i 's|<Reference Include="HOOKS-Assembly-CSharp".*</Reference>||g' "$proj"
+          sed -i 's|</Project>|  <ItemGroup><Reference Include="HOOKS-Assembly-CSharp"><HintPath>libs/HOOKS-Assembly-CSharp.dll</HintPath></Reference></ItemGroup>\n</Project>|g' "$proj"
           dotnet build "$proj" -c Release -p:ReferencePath="$(pwd)/libs"
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
