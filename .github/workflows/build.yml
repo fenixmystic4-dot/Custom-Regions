@@ -42,5 +42,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: CustomRegions-DLL
-          path: "**/bin/Release/**/CustomRegions.dll"
+          path: |
+            **/CustomRegions.dll
+            !libs/**
+            !**/libs/**
+            
           
