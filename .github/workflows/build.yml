@@ -26,6 +26,7 @@ jobs:
           dotnet add package MonoMod.RuntimeDetour.HookGen --version 22.7.31.1
           dotnet publish -c Release -o out
           cd ../..
+          cp $(find ~/.nuget/packages -name "MonoMod.RuntimeDetour.HookGen.exe" | head -n 1) tools/temp/out/
           mono tools/temp/out/MonoMod.RuntimeDetour.HookGen.exe --private libs/Assembly-CSharp.dll libs/HOOKS-Assembly-CSharp.dll
           assembly-publicizer libs/Assembly-CSharp.dll -o libs/temp.dll
           mv -f libs/temp.dll libs/Assembly-CSharp.dll
